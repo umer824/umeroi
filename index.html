@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ORION — Omar Jahangir</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #050507;
+    --surface: #0d0d12;
+    --surface2: #13131a;
+    --border: rgba(255,255,255,0.07);
+    --border-glow: rgba(99,179,255,0.25);
+    --text: #f0effc;
+    --muted: #6b6a8a;
+    --accent: #63b3ff;
+    --accent2: #9d7fff;
+    --accent3: #4fffb0;
+    --danger: #ff4f7b;
+    --mono: 'Space Mono', monospace;
+    --display: 'Syne', sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--display);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  #cursor {
+    position: fixed;
+    width: 12px; height: 12px;
+    background: var(--accent);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, width 0.3s, height 0.3s, background 0.3s;
+    mix-blend-mode: difference;
+  }
+  #cursor-ring {
+    position: fixed;
+    width: 40px; height: 40px;
+    border: 1px solid rgba(99,179,255,0.4);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.15s ease-out, width 0.3s, height 0.3s;
+  }
+
+  /* Grid overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(99,179,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(99,179,255,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 48px;
+    height: 72px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(5,5,7,0.85);
+    backdrop-filter: blur(20px);
+  }
+
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+  }
+
+  .logo-mark {
+    width: 36px; height: 36px;
+    position: relative;
+  }
+  .logo-mark svg { width: 100%; height: 100%; }
+
+  .logo-name {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 0.15em;
+    color: var(--text);
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 40px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: color 0.2s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -4px; left: 0; right: 0;
+    height: 1px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transition: transform 0.3s;
+  }
+  .nav-links a:hover { color: var(--text); }
+  .nav-links a:hover::after { transform: scaleX(1); }
+
+  .nav-cta {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid rgba(99,179,255,0.35);
+    padding: 10px 20px;
+    text-decoration: none;
+    transition: background 0.2s, color 0.2s;
+    border-radius: 2px;
+  }
+  .nav-cta:hover { background: var(--accent); color: var(--bg); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding: 0 48px;
+    padding-top: 72px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Glowing orb */
+  .hero::after {
+    content: '';
+    position: absolute;
+    width: 800px; height: 800px;
+    background: radial-gradient(circle, rgba(99,179,255,0.08) 0%, transparent 70%);
+    top: 50%; right: -200px;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  .hero-inner {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+  }
+
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 32px;
+  }
+  .hero-tag::before {
+    content: '';
+    width: 24px; height: 1px;
+    background: var(--accent);
+  }
+
+  .hero-title {
+    font-size: clamp(52px, 8vw, 108px);
+    font-weight: 800;
+    line-height: 0.92;
+    letter-spacing: -0.03em;
+    margin-bottom: 32px;
+  }
+
+  .hero-title .line2 {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-size: 16px;
+    color: var(--muted);
+    max-width: 480px;
+    line-height: 1.7;
+    margin-bottom: 52px;
+    font-weight: 400;
+  }
+
+  .hero-actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--accent);
+    color: var(--bg);
+    padding: 16px 32px;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    font-weight: 700;
+    border-radius: 2px;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(99,179,255,0.3);
+  }
+
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border);
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .btn-ghost:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* TICKER */
+  .ticker {
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    padding: 14px 0;
+    overflow: hidden;
+    position: relative;
+  }
+  .ticker-track {
+    display: flex;
+    gap: 0;
+    animation: ticker 25s linear infinite;
+    white-space: nowrap;
+  }
+  .ticker-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 24px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0 40px;
+  }
+  .ticker-dot {
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--accent3);
+    flex-shrink: 0;
+  }
+  @keyframes ticker {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  /* SERVICES */
+  .section {
+    padding: 120px 48px;
+    position: relative;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 64px;
+  }
+
+  .section-tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    font-size: clamp(32px, 4vw, 52px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+
+  .service-card {
+    background: var(--surface);
+    padding: 48px 40px;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.3s;
+  }
+  .service-card:hover { background: var(--surface2); }
+
+  .service-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+  }
+  .service-card:hover::before { transform: scaleX(1); }
+
+  .service-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    margin-bottom: 32px;
+  }
+
+  .service-icon {
+    width: 48px; height: 48px;
+    margin-bottom: 28px;
+    color: var(--accent);
+  }
+
+  .service-name {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    letter-spacing: -0.01em;
+  }
+
+  .service-desc {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.7;
+    font-weight: 400;
+  }
+
+  .service-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 28px;
+  }
+
+  .tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid rgba(99,179,255,0.2);
+    padding: 5px 10px;
+    border-radius: 2px;
+  }
+
+  /* ABOUT / SPLIT */
+  .split-section {
+    padding: 120px 48px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 120px;
+    align-items: center;
+    border-top: 1px solid var(--border);
+  }
+
+  .about-visual {
+    position: relative;
+    height: 520px;
+  }
+
+  .about-card-main {
+    position: absolute;
+    top: 0; left: 0; right: 60px;
+    height: 340px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .about-initials {
+    font-size: 120px;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: -0.05em;
+    opacity: 0.4;
+  }
+
+  .about-stat-card {
+    position: absolute;
+    bottom: 0; right: 0;
+    width: 220px;
+    background: var(--surface);
+    border: 1px solid var(--border-glow);
+    padding: 28px;
+    border-radius: 4px;
+  }
+
+  .stat-num {
+    font-size: 48px;
+    font-weight: 800;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--accent3), var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+
+  .stat-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .about-floating {
+    position: absolute;
+    top: 200px; right: 20px;
+    width: 180px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 20px;
+    border-radius: 4px;
+  }
+
+  .about-floating .dot-row {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+
+  .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .dot.r { background: var(--danger); }
+  .dot.y { background: #fbbf24; }
+  .dot.g { background: var(--accent3); }
+
+  .code-line {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.8;
+  }
+  .code-line .kw { color: var(--accent2); }
+  .code-line .str { color: var(--accent3); }
+  .code-line .fn { color: var(--accent); }
+
+  /* STATS ROW */
+  .stats-row {
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .stat-item {
+    padding: 56px 48px;
+    border-right: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-item:last-child { border-right: none; }
+
+  .stat-item-num {
+    font-size: 56px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    margin-bottom: 12px;
+  }
+
+  .stat-item-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* WORK */
+  .work-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+
+  .work-item {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    aspect-ratio: 16/10;
+    background: var(--surface2);
+    cursor: pointer;
+    group: true;
+  }
+
+  .work-bg {
+    position: absolute;
+    inset: 0;
+    transition: transform 0.6s ease;
+  }
+  .work-item:hover .work-bg { transform: scale(1.05); }
+
+  .work-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(5,5,7,0.95) 0%, transparent 60%);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 32px;
+    transition: opacity 0.3s;
+  }
+
+  .work-category {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  .work-title {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .work-arrow {
+    position: absolute;
+    top: 24px; right: 24px;
+    width: 40px; height: 40px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: rotate(45deg);
+    transition: transform 0.3s, border-color 0.3s;
+  }
+  .work-item:hover .work-arrow {
+    transform: rotate(0deg);
+    border-color: var(--accent);
+  }
+
+  /* PROCESS */
+  .process-steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    border: 1px solid var(--border);
+    margin-top: 64px;
+  }
+
+  .process-step {
+    padding: 48px 36px;
+    border-right: 1px solid var(--border);
+    position: relative;
+  }
+  .process-step:last-child { border-right: none; }
+
+  .process-step::after {
+    content: '';
+    position: absolute;
+    top: 50%; right: -1px;
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    transform: translateY(-50%) translateX(50%);
+    z-index: 1;
+  }
+  .process-step:last-child::after { display: none; }
+
+  .step-num {
+    font-family: var(--mono);
+    font-size: 52px;
+    font-weight: 700;
+    color: rgba(99,179,255,0.08);
+    line-height: 1;
+    margin-bottom: 24px;
+    letter-spacing: -0.03em;
+  }
+
+  .step-name {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+
+  .step-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  /* CTA SECTION */
+  .cta-section {
+    padding: 120px 48px;
+    text-align: center;
+    position: relative;
+    border-top: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .cta-section::before {
+    content: '';
+    position: absolute;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(157,127,255,0.08) 0%, transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  .cta-eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin-bottom: 24px;
+  }
+
+  .cta-title {
+    font-size: clamp(40px, 6vw, 80px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    margin-bottom: 24px;
+  }
+
+  .cta-title span {
+    background: linear-gradient(135deg, var(--accent2), var(--accent3));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .cta-sub {
+    color: var(--muted);
+    font-size: 16px;
+    margin-bottom: 48px;
+  }
+
+  .cta-email {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--accent);
+    letter-spacing: 0.05em;
+    margin-top: 32px;
+    text-decoration: none;
+  }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 40px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .footer-copy {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 32px;
+    list-style: none;
+  }
+
+  .footer-links a {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .footer-links a:hover { color: var(--accent); }
+
+  /* Work item pattern backgrounds */
+  .work-pattern-1 { background: linear-gradient(135deg, #0d0d22 0%, #1a1240 100%); }
+  .work-pattern-2 { background: linear-gradient(135deg, #0d1822 0%, #0d2240 100%); }
+  .work-pattern-3 { background: linear-gradient(135deg, #170d22 0%, #2d1240 100%); }
+  .work-pattern-4 { background: linear-gradient(135deg, #0d220d 0%, #124030 100%); }
+
+  .work-pattern-1::after,
+  .work-pattern-2::after,
+  .work-pattern-3::after,
+  .work-pattern-4::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  /* Animated scan line */
+  .scan-line {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0.3;
+    animation: scan 8s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 1000;
+  }
+  @keyframes scan {
+    0% { top: 0; opacity: 0; }
+    5% { opacity: 0.3; }
+    95% { opacity: 0.3; }
+    100% { top: 100vh; opacity: 0; }
+  }
+
+  .glitch {
+    position: relative;
+  }
+  .glitch::before, .glitch::after {
+    content: attr(data-text);
+    position: absolute;
+    top: 0; left: 0;
+    opacity: 0;
+  }
+
+  @media (max-width: 900px) {
+    nav { padding: 0 24px; }
+    .nav-links { display: none; }
+    .hero { padding: 120px 24px 80px; }
+    .section { padding: 80px 24px; }
+    .services-grid { grid-template-columns: 1fr; }
+    .split-section { grid-template-columns: 1fr; padding: 80px 24px; gap: 60px; }
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .work-grid { grid-template-columns: 1fr; }
+    .process-steps { grid-template-columns: 1fr 1fr; }
+    footer { flex-direction: column; gap: 24px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<div class="scan-line"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">
+    <div class="logo-mark">
+      <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="18,2 34,10 34,26 18,34 2,26 2,10" fill="none" stroke="#63b3ff" stroke-width="1.5"/>
+        <polygon points="18,8 28,13 28,23 18,28 8,23 8,13" fill="none" stroke="#9d7fff" stroke-width="1"/>
+        <circle cx="18" cy="18" r="4" fill="#63b3ff"/>
+        <line x1="18" y1="2" x2="18" y2="8" stroke="#63b3ff" stroke-width="1.5"/>
+        <line x1="18" y1="28" x2="18" y2="34" stroke="#63b3ff" stroke-width="1.5"/>
+        <line x1="34" y1="10" x2="28" y2="13" stroke="#63b3ff" stroke-width="1"/>
+        <line x1="2" y1="10" x2="8" y2="13" stroke="#63b3ff" stroke-width="1"/>
+        <line x1="34" y1="26" x2="28" y2="23" stroke="#63b3ff" stroke-width="1"/>
+        <line x1="2" y1="26" x2="8" y2="23" stroke="#63b3ff" stroke-width="1"/>
+      </svg>
+    </div>
+    <span class="logo-name">ORION</span>
+  </a>
+
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#work">Work</a></li>
+    <li><a href="#process">Process</a></li>
+  </ul>
+
+  <a href="#contact" class="nav-cta">Start a Project</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-tag">Omar Jahangir — Software Agency</div>
+    <h1 class="hero-title">
+      We Build<br>
+      <span class="line2">Digital</span><br>
+      Futures.
+    </h1>
+    <p class="hero-sub">
+      ORION is a boutique software agency crafting high-performance web applications, AI systems, and immersive digital experiences for ambitious brands.
+    </p>
+    <div class="hero-actions">
+      <a href="#contact" class="btn-primary">
+        Begin Your Project
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7H12M7 2L12 7L7 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <a href="#work" class="btn-ghost">
+        View Our Work
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7H12M7 2L12 7L7 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-track" id="ticker">
+    <!-- Items duplicated in JS -->
+  </div>
+</div>
+
+<!-- SERVICES -->
+<section class="section" id="services">
+  <div class="section-header">
+    <div>
+      <div class="section-tag">/ What We Do</div>
+      <h2 class="section-title">Services Built<br>for Scale</h2>
+    </div>
+  </div>
+
+  <div class="services-grid">
+    <div class="service-card">
+      <div class="service-num">01</div>
+      <svg class="service-icon" viewBox="0 0 48 48" fill="none">
+        <rect x="4" y="8" width="40" height="32" rx="3" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M14 20L20 26L14 32" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M26 32H34" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      <div class="service-name">Web & App Development</div>
+      <p class="service-desc">From lightning-fast React frontends to robust Node.js backends — we architect full-stack solutions engineered for performance, security, and growth.</p>
+      <div class="service-tags">
+        <span class="tag">React</span>
+        <span class="tag">Next.js</span>
+        <span class="tag">Node.js</span>
+        <span class="tag">TypeScript</span>
+      </div>
+    </div>
+
+    <div class="service-card">
+      <div class="service-num">02</div>
+      <svg class="service-icon" viewBox="0 0 48 48" fill="none">
+        <circle cx="24" cy="24" r="8" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M24 8V16M24 32V40M8 24H16M32 24H40" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M13.5 13.5L19 19M29 29L34.5 34.5M13.5 34.5L19 29M29 19L34.5 13.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      <div class="service-name">UI/UX Design</div>
+      <p class="service-desc">We design interfaces that convert, delight, and endure. Research-backed, pixel-perfect, and crafted with meticulous attention to every micro-interaction.</p>
+      <div class="service-tags">
+        <span class="tag">Figma</span>
+        <span class="tag">Prototyping</span>
+        <span class="tag">Design Systems</span>
+      </div>
+    </div>
+
+    <div class="service-card">
+      <div class="service-num">03</div>
+      <svg class="service-icon" viewBox="0 0 48 48" fill="none">
+        <path d="M8 36L18 26L24 32L34 16L40 22" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="40" cy="12" r="4" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M8 8H24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M8 14H18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      <div class="service-name">AI & Automation</div>
+      <p class="service-desc">Integrate large language models, build intelligent pipelines, and automate workflows. We make AI practical, reliable, and transformative for your business.</p>
+      <div class="service-tags">
+        <span class="tag">LLM Integration</span>
+        <span class="tag">Automation</span>
+        <span class="tag">RAG Systems</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-row">
+  <div class="stat-item">
+    <div class="stat-item-num" style="color: var(--accent);">50+</div>
+    <div class="stat-item-label">Projects Shipped</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-item-num" style="color: var(--accent2);">98%</div>
+    <div class="stat-item-label">Client Satisfaction</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-item-num" style="color: var(--accent3);">7+</div>
+    <div class="stat-item-label">Years Experience</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-item-num" style="background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">∞</div>
+    <div class="stat-item-label">Lines of Code</div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section class="split-section" id="about">
+  <div class="about-visual">
+    <div class="about-card-main">
+      <div class="about-initials">OJ</div>
+    </div>
+    <div class="about-floating">
+      <div class="dot-row">
+        <div class="dot r"></div>
+        <div class="dot y"></div>
+        <div class="dot g"></div>
+      </div>
+      <div class="code-line"><span class="kw">const</span> agency = {</div>
+      <div class="code-line">&nbsp;&nbsp;<span class="str">"name"</span>: <span class="str">"ORION"</span>,</div>
+      <div class="code-line">&nbsp;&nbsp;<span class="str">"founder"</span>: <span class="str">"Omar"</span>,</div>
+      <div class="code-line">&nbsp;&nbsp;<span class="fn">status</span>: <span class="str">"active"</span></div>
+      <div class="code-line">};</div>
+    </div>
+    <div class="about-stat-card">
+      <div class="stat-num">50+</div>
+      <div class="stat-label">Brands Transformed</div>
+    </div>
+  </div>
+
+  <div>
+    <div class="section-tag">/ About Us</div>
+    <h2 class="section-title" style="margin-bottom: 28px;">Precision<br>Engineering,<br>Beautiful Results.</h2>
+    <p style="font-size: 15px; color: var(--muted); line-height: 1.8; margin-bottom: 20px;">
+      ORION was founded by Omar Jahangir with a single conviction: that great software is equal parts engineering discipline and design mastery. We don't choose between them.
+    </p>
+    <p style="font-size: 15px; color: var(--muted); line-height: 1.8; margin-bottom: 40px;">
+      Every project we take on becomes a partnership. We embed deeply into your goals, your constraints, and your vision — then we build something that outlasts the brief.
+    </p>
+    <div style="display: flex; flex-direction: column; gap: 16px;">
+      <div style="display: flex; align-items: center; gap: 16px;">
+        <div style="width: 32px; height: 32px; border: 1px solid var(--border-glow); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7L5.5 10.5L12 3" stroke="#63b3ff" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <span style="font-size: 14px; color: var(--text);">Pixel-perfect design execution</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 16px;">
+        <div style="width: 32px; height: 32px; border: 1px solid var(--border-glow); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7L5.5 10.5L12 3" stroke="#63b3ff" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <span style="font-size: 14px; color: var(--text);">Transparent process, predictable delivery</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 16px;">
+        <div style="width: 32px; height: 32px; border: 1px solid var(--border-glow); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7L5.5 10.5L12 3" stroke="#63b3ff" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <span style="font-size: 14px; color: var(--text);">Long-term partnership, not just a vendor</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WORK -->
+<section class="section" id="work">
+  <div class="section-header">
+    <div>
+      <div class="section-tag">/ Selected Work</div>
+      <h2 class="section-title">Proof in<br>the Product</h2>
+    </div>
+  </div>
+
+  <div class="work-grid">
+    <div class="work-item">
+      <div class="work-bg work-pattern-1"></div>
+      <div class="work-overlay">
+        <div class="work-category">SaaS Platform</div>
+        <div class="work-title">NovaDash Analytics</div>
+      </div>
+      <div class="work-arrow">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="#63b3ff" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+
+    <div class="work-item">
+      <div class="work-bg work-pattern-2"></div>
+      <div class="work-overlay">
+        <div class="work-category">E-Commerce</div>
+        <div class="work-title">Kenza Fashion</div>
+      </div>
+      <div class="work-arrow">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="#63b3ff" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+
+    <div class="work-item">
+      <div class="work-bg work-pattern-3"></div>
+      <div class="work-overlay">
+        <div class="work-category">AI Product</div>
+        <div class="work-title">Synaptic CRM</div>
+      </div>
+      <div class="work-arrow">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="#63b3ff" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+
+    <div class="work-item">
+      <div class="work-bg work-pattern-4"></div>
+      <div class="work-overlay">
+        <div class="work-category">Mobile App</div>
+        <div class="work-title">Verdant Wellness</div>
+      </div>
+      <div class="work-arrow">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="#63b3ff" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section class="section" id="process" style="border-top: 1px solid var(--border); padding-top: 120px;">
+  <div class="section-tag">/ How We Work</div>
+  <h2 class="section-title">From Vision<br>to Launch</h2>
+
+  <div class="process-steps">
+    <div class="process-step">
+      <div class="step-num">01</div>
+      <div class="step-name">Discovery</div>
+      <p class="step-desc">Deep-dive into your goals, users, and constraints. We map the terrain before we move.</p>
+    </div>
+    <div class="process-step">
+      <div class="step-num">02</div>
+      <div class="step-name">Design</div>
+      <p class="step-desc">Wireframes, prototypes, and system design. Every decision made intentionally.</p>
+    </div>
+    <div class="process-step">
+      <div class="step-num">03</div>
+      <div class="step-name">Build</div>
+      <p class="step-desc">Agile sprints, transparent progress, and relentless quality gates throughout.</p>
+    </div>
+    <div class="process-step">
+      <div class="step-num">04</div>
+      <div class="step-name">Launch</div>
+      <p class="step-desc">Smooth deployment, monitoring, and ongoing support that doesn't ghost you.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="contact">
+  <div class="cta-eyebrow">Ready to Build?</div>
+  <h2 class="cta-title">
+    Let's Make<br>Something <span>Unforgettable.</span>
+  </h2>
+  <p class="cta-sub">Tell us what you're building. We'll handle the rest.</p>
+  <a href="mailto:omar@orionagency.io" class="btn-primary" style="display: inline-flex; margin: 0 auto;">
+    omar@orionagency.io
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7H12M7 2L12 7L7 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </a>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-copy">© 2025 ORION — Omar Jahangir. All rights reserved.</div>
+  <ul class="footer-links">
+    <li><a href="https://www.facebook.com/profile.php?id=61558008988464">facebook</a></li>
+    <li><a href="https://www.linkedin.com/in/umer-jahangir-8b3583328/">LinkedIn</a></li>
+    <li><a href="https://github.com/umer824?tab=overview&from=2026-02-01&to=2026-02-25">GitHub</a></li>
+    <li><a href="https://www.instagram.com/umermemon_00/">instagram</a></li>
+  </ul>
+</footer>
+
+<script>
+// Custom cursor
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx + 'px';
+  cursor.style.top = my + 'px';
+});
+
+function animateRing() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  ring.style.left = rx + 'px';
+  ring.style.top = ry + 'px';
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+
+document.querySelectorAll('a, button').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.style.width = '20px';
+    cursor.style.height = '20px';
+    ring.style.width = '60px';
+    ring.style.height = '60px';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.style.width = '12px';
+    cursor.style.height = '12px';
+    ring.style.width = '40px';
+    ring.style.height = '40px';
+  });
+});
+
+// Ticker
+const items = ['Web Development', 'UI/UX Design', 'AI Systems', 'Mobile Apps', 'API Architecture', 'Brand Strategy', 'E-Commerce', 'SaaS Platforms'];
+const ticker = document.getElementById('ticker');
+const html = items.map(i => `<span class="ticker-item"><span class="ticker-dot"></span>${i}</span>`).join('');
+ticker.innerHTML = html + html; // duplicate for seamless loop
+</script>
+</body>
+</html>
